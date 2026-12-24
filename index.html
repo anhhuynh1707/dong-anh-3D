@@ -326,7 +326,7 @@ dialog h2{font-size:40px}dialog .inline{justify-content:space-between;margin-bot
 @media(max-width:680px){.roof-label{left:13px;top:auto!important;bottom:48px;transform:none;width:88%;background:#44191cda;padding:8px;border-radius:5px}.roof-label strong{font-size:20px}.roof-label small{font-size:11px}.roof-mode #detailViewportInfo{top:2px;left:5px}.roof-mode #roofPlayback{gap:6px;padding:8px}.roof-mode #roofPlayback button{padding:6px 8px;font-size:11px}.roof-mode #roofPlayback small{display:none}.roof-mode #detailViewBtns{bottom:5px;left:6px;right:auto;justify-content:flex-start}}
 </style>
 <body data-mode="home">
-<video id="homeBackdrop" src="assets/dong-anh/phoi-canh.mp4" poster="assets/dong-anh/phoi-canh.jpg" muted playsinline loop preload="metadata" aria-hidden="true"></video>
+<video id="homeBackdrop" src="assets/dong-anh/phoi-canh.mp4" poster="assets/dong-anh/phoi-canh.jpg" muted playsinline loop preload="none" aria-hidden="true"></video>
 <canvas id="film" aria-label="Hành trình qua Trung tâm Văn hóa Đông Anh"></canvas><div id="shade"></div>
 <header>
 <button id="brand" aria-label="Về trang đầu"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2209,36 +2209,54 @@ function paintSource(t){
  }
  shot(t)
 }
-const backdrop=document.getElementById('homeBackdrop')
 const photo=new Image()
-photo.src=backdrop.poster
+photo.src='assets/dong-anh/phoi-canh.jpg'
 photo.onload=()=>{dirty=true}
-let backdropRequested=false
-function syncBackdrop(){
- const wanted=!reduced.matches&&!document.hidden&&(mode==='home'||mode==='player'&&((t<16.4&&playing)||t>=90&&(playing||t>=120)))
- if(wanted===backdropRequested)return
- backdropRequested=wanted
- if(wanted)backdrop.play().catch(()=>{})
- else backdrop.pause()
+const introMontage=document.createElement('video')
+introMontage.preload='auto'
+introMontage.muted=introMontage.defaultMuted=introMontage.playsInline=true
+introMontage.src='./phach-lien-mach.mp4'
+let introPlayPending=false
+function syncIntroVideo(force=false){
+ const active=mode==='player'&&t<INTRO_DURATION+1.36&&!introMontage.error
+ const shouldPlay=active&&playing&&!document.hidden&&t<Math.min(INTRO_DURATION,introMontage.duration||INTRO_DURATION)
+ if(active&&introMontage.readyState>=1){
+  const target=clamp(t,0,Math.max(0,Math.min(INTRO_DURATION,introMontage.duration)-1/60))
+  if(!introMontage.seeking&&(force||Math.abs(introMontage.currentTime-target)>(shouldPlay?.24:.035)))introMontage.currentTime=target
+ }
+ if(!shouldPlay){
+  if(!introMontage.paused)introMontage.pause()
+ }else if(introMontage.paused&&!introPlayPending){
+  introPlayPending=true
+  introMontage.play().catch(()=>{}).finally(()=>{introPlayPending=false;dirty=true})
+ }
 }
+function introHasFrame(){return introMontage.readyState>=2&&introMontage.videoWidth>0}
 function frontView(){
- const moving=!reduced.matches&&backdrop.readyState>=2
- const image=moving?backdrop:photo
- const iw=moving?backdrop.videoWidth:photo.naturalWidth
- const ih=moving?backdrop.videoHeight:photo.naturalHeight
+ const iw=photo.naturalWidth,ih=photo.naturalHeight
  const w=film.width,h=film.height
  if(!iw||!ih){
   ctx.fillStyle='#25332f';ctx.fillRect(0,0,w,h);return
  }
  const k=Math.max(w/iw,h/ih),width=iw*k,height=ih*k
- ctx.drawImage(image,(w-width)*.5,(h-height)*.42,width,height)
+ ctx.drawImage(photo,(w-width)*.5,(h-height)*.42,width,height)
+}
+function drawIntro(t){
+ if(!introHasFrame()){frontView();return}
+ const w=film.width,h=film.height
+ const scale=Math.min(w/introMontage.videoWidth,h/introMontage.videoHeight)
+ const width=introMontage.videoWidth*scale,height=introMontage.videoHeight*scale
+ const x=(w-width)/2,y=(h-height)/2
+ ctx.fillStyle=t>9.25?'#f1ede4':'#161e20'
+ ctx.beginPath();ctx.rect(0,0,w,h);ctx.rect(x,y,width,height);ctx.fill('evenodd')
+ ctx.drawImage(introMontage,x,y,width,height)
 }
 function paint(t){
  const delta=t-INTRO_DURATION
- if(delta<0){frontView();return}
+ if(delta<0){drawIntro(t);return}
  paintSource(sourceTime(t))
  if(delta<1.36){
-  ctx.save();ctx.globalAlpha=1-easeFilm(delta/1.36);frontView();ctx.restore()
+  ctx.save();ctx.globalAlpha=1-easeFilm(delta/1.36);drawIntro(t);ctx.restore()
  }
 }
 function cine(t){
@@ -2278,16 +2296,18 @@ for(let id of ['prev','next','close'])$(id).innerHTML=svg(id)
 $('start').innerHTML=svg('play')+'Phát hành trình<small>02:00</small>'
 $('back').innerHTML=svg('prev')+'Về hành trình'
 let mode='home',playing=false,t=0,last=0,idx=-1,ready=false,snd=true,labels=true,openWasPlaying=false,dirty=true,angle=0,tilt=0,radius=0,tween=null,previous=null
+let finaleDemo
 const audio=$('music'),list=$('list'),timeOf=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')
 let timeout
 function note(s){$('note').hidden=false;$('note').textContent=s;clearTimeout(timeout);timeout=setTimeout(()=>$('note').hidden=true,3000)}
 function setMode(m){
  stopMotion()
+ finaleDemo?.hide()
  $('doorPin').hidden=true
  if(m!=='orbit'){map.hidden=$('pad').hidden=true;keys.clear();if(!rooftop)roof(true);if(massingOn)setMassing(false)}
  if(m!=='player'&&m!=='orbit'){$('massPins').hidden=$('massLegend').hidden=true}
  mode=m;document.body.dataset.mode=m;for(const id of ['home','player','orbit'])$(id).hidden=m!==id
- $('finale').hidden=true;syncBackdrop()
+ $('finale').hidden=true;syncIntroVideo();syncBackdrops()
  $('pins').hidden=m!=='orbit'||!labels||massingOn;$('peek').hidden=m!=='home'
  $('model').classList.toggle('active',m==='orbit');dirty=true}
 function syncAudioTime(){
@@ -2311,11 +2331,11 @@ function sound(){
  }else audio.pause()
 }
 audio.addEventListener('loadedmetadata',syncAudioTime)
-function run(state){playing=state;button('play',playing?'pause':'play',playing?'Tạm dừng':'Phát');last=performance.now();syncBackdrop();sound()}
+function run(state){playing=state;button('play',playing?'pause':'play',playing?'Tạm dừng':'Phát');last=performance.now();syncIntroVideo(true);syncBackdrops();sound()}
 function controls(){
  const opening=t<INTRO_DURATION
  const fade=opening
-  ? easeFilm(t/.8)*easeFilm((INTRO_DURATION-t)/.9)
+  ? (introHasFrame()?0:easeFilm(t/.8)*easeFilm((INTRO_DURATION-t)/.9))
   : easeFilm((t-15.72)/.6)*easeFilm((90.8-t)/.58)*(t<35?easeFilm((35-t)/.46):easeFilm((t-37.5)/.58))
  $('caption').style.opacity=fade;
  $('caption').style.visibility=fade>0?'visible':'hidden';
@@ -2382,8 +2402,8 @@ $('brand').onclick=home;$('play').onclick=$('start').onclick=toggle
 $('sound').onclick=()=>{snd=!snd;updateSoundButton();sound()}
 updateSoundButton()
 $('prev').onclick=()=>skip(-1);$('next').onclick=()=>skip(1)
-$('slider').onchange=()=>{if(t>=120&&!$('filmEnd').open){run(false);$('filmEnd').showModal()}}
-$('slider').oninput=e=>{t=+e.target.value;syncBackdrop();controls();sound();dirty=true}
+$('slider').onchange=()=>{if(t>=120){run(false);openFilmEnd()}}
+$('slider').oninput=e=>{t=+e.target.value;syncIntroVideo(true);controls();sound();dirty=true}
 function fullscreen(){let on=!!document.fullscreenElement;button('full',on?'exit':'full',on?'Thoát toàn màn hình':'Toàn màn hình')}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{note('Trình duyệt chưa hỗ trợ toàn màn hình.')}};document.onfullscreenchange=fullscreen;fullscreen()
 const presets=[[2.49,.47,325],[2.88,.13,204],[-.11,1.25,436],[-.14,1.52,681],[-.062,.206,270],[1.51,.058,244]]
@@ -2453,7 +2473,7 @@ function project(){
   }
  })
 }
-function leaveOrbit(){if(previous?.mode==='player'&&previous.t>=120){toTime(120,false);if(!$('filmEnd').open)$('filmEnd').showModal();return}if(previous?.mode==='player')toTime(previous.t,previous.playing);else home()}
+function leaveOrbit(){if(previous?.mode==='player'&&previous.t>=120){toTime(120,false);openFilmEnd();return}if(previous?.mode==='player')toTime(previous.t,previous.playing);else home()}
 // Walkable floors follow the SketchUp mesh. A fixed viewpoint still permits a full look around.
 const zones=[
  ['Lối vào chính',-106,41,-65,8],['Ra hồ',-101.2,-41.8,-99.5,-69,0,2.06,-.06],
@@ -3146,7 +3166,7 @@ window.addEventListener('wheel',e=>{
  let delta=e.deltaY*(e.deltaMode===1?.35:.015)
  if(delta)toTime(t+delta)
 },{passive:false})
-document.onkeydown=e=>{if(document.querySelector("#filmEnd[open]"))return;if(document.getElementById("schedule")?.open)return;
+document.onkeydown=e=>{if(document.querySelector('#filmEnd[open]:not([data-demo])'))return;if(document.getElementById("schedule")?.open)return;
  if(document.getElementById('detailDialog')?.open)return;
  if(viewer.open&&['ArrowLeft','ArrowRight'].includes(e.key)){picture(selected+(e.key==='ArrowRight'?1:-1));return}
  if(list.open||areaPicker.open||e.target===areaButton&&e.code==='Space')return
@@ -3169,13 +3189,29 @@ function size(){
  if(stage)stage.resize(film.width,film.height);dirty=true
 }
 window.addEventListener('resize',size);size();home()
-let backdropTime=-1
-reduced.addEventListener('change',()=>{syncBackdrop();dirty=true})
+function syncBackdrops(){
+ const motion=!document.hidden&&!reduced.matches,dialog=$('filmEnd')
+ const sources=[[$('homeBackdrop'),mode==='home'],[$('endBackdrop'),dialog?.open],[$('demoBackdrop'),playing&&finaleDemo?.usesBackdrop()]]
+ for(const [video,active] of sources){
+  if(!video)continue
+  if(motion&&active){if(video.paused)video.play().catch(()=>{})}
+  else video.pause()
+ }
+}
+function openFilmEnd(){
+ const dialog=$('filmEnd')
+ finaleDemo?.hide()
+ if(!dialog.open)dialog.showModal()
+ syncBackdrops()
+}
+reduced.addEventListener('change',()=>{syncBackdrops();dirty=true})
 document.addEventListener('visibilitychange',()=>{
- last=performance.now();syncBackdrop()
+ last=performance.now();syncIntroVideo();syncBackdrops()
  if(!document.hidden)sound()
 })
-backdrop.addEventListener('loadeddata',()=>{dirty=true})
+for(const event of ['loadeddata','seeked','error'])introMontage.addEventListener(event,()=>{
+ if(mode==='player'&&t<INTRO_DURATION+1.36){controls();dirty=true}
+})
 function tick(now){
  requestAnimationFrame(tick)
  if($('detailDialog').open)return
@@ -3185,14 +3221,11 @@ function tick(now){
    audio.volume=musicLevel()
    if(Math.abs(t-audio.currentTime)>.38)syncAudioTime()
   }
-  if(t>=duration){run(false);if(!$('filmEnd').open)$('filmEnd').showModal()}
+  if(t>=duration){run(false);openFilmEnd()}
   controls();dirty=true
  }
  if(mode==='home'||list.open)return
- syncBackdrop()
- if(mode==='player'&&(t<INTRO_DURATION+1.36||t>=90)&&backdropTime!==backdrop.currentTime){
-  backdropTime=backdrop.currentTime;dirty=true
- }
+ if(mode==='player')syncIntroVideo()
  const orbitMoving=mode==='orbit'&&!areaPicker.open&&
   (tween||flight||doorTrip||lookX||lookY||zoomDelta||walkTo||vx||vz||stickId!==null||now-lastOrbit>=33)
  if(!dirty&&!orbitMoving)return
@@ -3200,13 +3233,14 @@ function tick(now){
   if(free)$('massPins').hidden=$('massLegend').hidden=true
   drawOrbit(now);lastOrbit=now
  }else{
-  if(t>=91)frontView()
+  const demo=finaleDemo?.render(t)
+  if(t>=91){if(demo!=='painted')frontView()}
   else{
    paint(t)
    if(t>90){ctx.save();ctx.globalAlpha=easeFilm(t-90);frontView();ctx.restore()}
   }
   const finale=$('finale')
-  finale.hidden=t<91||t>=duration
+  finale.hidden=!!demo||t<91||t>=duration
   if(!finale.hidden)finale.style.opacity=easeFilm((t-91)/2)*easeFilm((duration-t)/1.3)
   projectMassing(t>=INTRO_DURATION?diagramPhase(sourceTime(Math.min(t,91))):0)
  }
@@ -3640,10 +3674,9 @@ vp.addEventListener('wheel',e=>{if(!camera)return;e.preventDefault();e.stopPropa
 
 </script>
 <style>
-#homeBackdrop{
- position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;
- background:#292e2e url(assets/dong-anh/phoi-canh.jpg) 50% 42%/cover no-repeat;pointer-events:none
-}
+body[data-mode=home]{background:#292e2e url(assets/dong-anh/phoi-canh.jpg) 50% 42%/cover no-repeat}
+#homeBackdrop{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;pointer-events:none}
+body:not([data-mode=home]) #homeBackdrop{visibility:hidden}
 body[data-mode=home] #film{visibility:hidden}
 #busy{inset:auto var(--edge) auto auto;top:calc(4.8vh + 54px);padding:9px 13px;border-radius:9px;background:#182525c9;font-size:12px;letter-spacing:0;pointer-events:none}
 #shade{background:linear-gradient(180deg,#10161795,transparent 26%),linear-gradient(0deg,#0f1618e6,transparent 53%)}
@@ -3654,10 +3687,16 @@ body[data-mode=home] #film{visibility:hidden}
 #finale p{margin:7px 0;font-size:clamp(13px,1.3vw,18px)}
 #sound[aria-pressed=true]{background:#fff6e9;color:#1c302c}
 #filmEnd{
- margin:auto;width:fit-content;max-width:96vw;text-align:center;background:transparent;
- border:0;box-shadow:none;color:#fff8eb;padding:20px
+ position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;
+ border:0;border-radius:0;color:#fff8eb;padding:0;text-align:center;
+ background:#292e2e url(assets/dong-anh/phoi-canh.jpg) 50% 42%/cover no-repeat
 }
-#filmEnd::backdrop{background:#101d20a1;backdrop-filter:blur(3px)}
+#filmEnd[open]{display:grid;place-items:center}
+#endBackdrop,#filmEnd::before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#endBackdrop{object-fit:cover;object-position:50% 42%}
+#filmEnd::before{content:'';background:#101d20a1;z-index:1}
+#filmEnd .endContent{position:relative;z-index:2;padding:20px}
+@media(prefers-reduced-motion:reduce){#homeBackdrop,#endBackdrop{visibility:hidden}}
 #filmEnd h2{font-size:clamp(28px,4vw,58px);margin:0 0 26px;line-height:1.12;text-wrap:balance;text-shadow:0 2px 18px #09131396}
 #filmEnd .endActions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 #filmEnd button{min-height:48px;padding:0 20px;background:#193d36;color:white;border-radius:30px;font-weight:700}
@@ -3666,55 +3705,57 @@ body[data-mode=home] #film{visibility:hidden}
 #filmEnd #endSchedule:hover{background:#ffdfb8}
 #filmEnd #againFilm{margin:18px auto 0;background:#15242299;border:1px solid #fff5e277;text-decoration:none;padding:0 16px}
 #againFilm svg{width:17px}
-#schedule{
+body[data-demo] #player{z-index:8}
+body[data-demo] > header{visibility:hidden}
+.activitySchedule{
  width:min(880px,calc(100% - 32px));max-height:calc(100dvh - 48px);margin:auto;padding:0;
  border:1px solid #f4eadb;border-radius:22px;background:#faf6ec;color:#253932;
  box-shadow:0 26px 100px #0d161976;overflow:auto
 }
 #schedule::backdrop{background:#12201ec5;backdrop-filter:blur(8px)}
-#schedule .agendaHero{
+.activitySchedule .agendaHero{
  position:relative;background:radial-gradient(ellipse at 5% 100%,#265446,transparent 74%),#1a372f;
  color:#fff3df;padding:29px clamp(19px,5%,42px) 26px
 }
-#schedule .agendaHero h2{margin:0 56px 8px 0;font-size:clamp(30px,5.5vw,48px);line-height:1.1}
-#schedule .agendaHero p{margin:0;color:#e3dfcc;font-size:14px;line-height:1.4}
-#actClose{
+.activitySchedule .agendaHero h2{margin:0 56px 8px 0;font-size:clamp(30px,5.5vw,48px);line-height:1.1}
+.activitySchedule .agendaHero p{margin:0;color:#e3dfcc;font-size:14px;line-height:1.4}
+.agendaClose{
  position:absolute;top:20px;right:clamp(14px,4%,34px);width:42px;height:42px;border-radius:50%;
  border:1px solid #f3edd283;background:#fff9ec0b;color:#fff3df
 }
-#actClose:hover{background:#fff9ec26}
-#schedule .agendaBody{padding:22px clamp(15px,5%,42px) clamp(22px,5%,39px)}
-#schedule .agendaTabs{display:flex;gap:5px;width:fit-content;max-width:100%;padding:4px;background:#ece7da;border-radius:24px;margin-bottom:22px}
-#schedule .agendaTabs button{
+.agendaClose:hover{background:#fff9ec26}
+.activitySchedule .agendaBody{padding:22px clamp(15px,5%,42px) clamp(22px,5%,39px)}
+.activitySchedule .agendaTabs{display:flex;gap:5px;width:fit-content;max-width:100%;padding:4px;background:#ece7da;border-radius:24px;margin-bottom:22px}
+.activitySchedule .agendaTabs button{
  min-height:42px;padding:0 17px;gap:8px;border-radius:20px;font-size:14px;font-weight:700;color:#426055;
  white-space:nowrap
 }
-#schedule .agendaTabs svg{width:17px;height:17px}
-#schedule .agendaTabs button[aria-selected=true]{background:#23483d;color:#fff6e9}
-#schedule .agendaTabs button:hover:not([aria-selected=true]){background:#fdf8ee;color:#23483d}
-#schedule button:focus-visible{outline:2px solid #b86c42;outline-offset:3px}
-#schedule .agendaPanel{display:grid;gap:12px}
-#schedule article{
+.activitySchedule .agendaTabs svg{width:17px;height:17px}
+.activitySchedule .agendaTabs button[aria-selected=true]{background:#23483d;color:#fff6e9}
+.activitySchedule .agendaTabs button:hover:not([aria-selected=true]){background:#fdf8ee;color:#23483d}
+.activitySchedule button:focus-visible{outline:2px solid #b86c42;outline-offset:3px}
+.activitySchedule .agendaPanel{display:grid;gap:12px}
+.activitySchedule article{
  --event-accent:#386a5a;display:grid;grid-template-columns:138px 1fr;gap:17px;align-items:start;
  background:#fffcf5;border:1px solid #e8dfcf;border-radius:14px;padding:20px
 }
-#schedule article:nth-child(2){--event-accent:#984d33}
-#schedule .agendaTime{display:flex;flex-direction:column;gap:4px;color:var(--event-accent);font-variant-numeric:tabular-nums}
-#schedule .agendaTime > time:first-child{font-size:29px;font-weight:700;line-height:1}
-#schedule .agendaTime span{font-size:13px;font-weight:700}
-#schedule .agendaInfo{padding-inline-start:18px;border-inline-start:1px solid #e0d8c8}
-#schedule .agendaVenue{display:flex;align-items:center;gap:5px;color:var(--event-accent);font-weight:700;font-size:13px;margin:0 0 6px}
-#schedule .agendaVenue svg{width:15px;height:15px;flex:none}
-#schedule h3{margin:0;font-size:clamp(20px,3.25vw,29px);font-weight:700;line-height:1.22;text-wrap:pretty}
-#schedule .agendaDesc{font-size:15px;line-height:1.5;color:#46544a;margin:7px 0 0}
+.activitySchedule article:nth-child(2){--event-accent:#984d33}
+.activitySchedule .agendaTime{display:flex;flex-direction:column;gap:4px;color:var(--event-accent);font-variant-numeric:tabular-nums}
+.activitySchedule .agendaTime > time:first-child{font-size:29px;font-weight:700;line-height:1}
+.activitySchedule .agendaTime span{font-size:13px;font-weight:700}
+.activitySchedule .agendaInfo{padding-inline-start:18px;border-inline-start:1px solid #e0d8c8}
+.activitySchedule .agendaVenue{display:flex;align-items:center;gap:5px;color:var(--event-accent);font-weight:700;font-size:13px;margin:0 0 6px}
+.activitySchedule .agendaVenue svg{width:15px;height:15px;flex:none}
+.activitySchedule h3{margin:0;font-size:clamp(20px,3.25vw,29px);font-weight:700;line-height:1.22;text-wrap:pretty}
+.activitySchedule .agendaDesc{font-size:15px;line-height:1.5;color:#46544a;margin:7px 0 0}
 @media(max-width:550px){
- #schedule{width:calc(100% - 20px);max-height:calc(100dvh - 26px);border-radius:17px}
- #schedule .agendaTabs{margin-bottom:15px}
- #schedule article{grid-template-columns:1fr;gap:11px;padding:16px}
- #schedule .agendaTime{flex-direction:row;align-items:baseline;gap:7px}
- #schedule .agendaTime > time:first-child{font-size:22px}
- #schedule .agendaInfo{padding-inline-start:0;border:none}
- #schedule .agendaDesc{font-size:14px}
+ .activitySchedule{width:calc(100% - 20px);max-height:calc(100dvh - 26px);border-radius:17px}
+ .activitySchedule .agendaTabs{margin-bottom:15px}
+ .activitySchedule article{grid-template-columns:1fr;gap:11px;padding:16px}
+ .activitySchedule .agendaTime{flex-direction:row;align-items:baseline;gap:7px}
+ .activitySchedule .agendaTime > time:first-child{font-size:22px}
+ .activitySchedule .agendaInfo{padding-inline-start:0;border:none}
+ .activitySchedule .agendaDesc{font-size:14px}
  #player .row{gap:7px}
  #player .row small,#time{font-size:10px}
  #player .row .round{width:36px;height:36px}
@@ -3723,11 +3764,11 @@ body[data-mode=home] #film{visibility:hidden}
 }
 </style>
 
-<dialog id="schedule" aria-labelledby="agendaTitle" aria-describedby="agendaNote">
+<dialog id="schedule" class="activitySchedule" aria-labelledby="agendaTitle" aria-describedby="agendaNote">
  <div class="agendaHero">
   <h2 id="agendaTitle">Lịch hoạt động</h2>
   <p id="agendaNote">Chương trình minh họa tại Trung tâm Văn hóa Đông Anh</p>
-  <button id="actClose" type="button" aria-label="Đóng lịch hoạt động"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <button id="actClose" class="agendaClose" type="button" aria-label="Đóng lịch hoạt động"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
  </div>
  <div class="agendaBody">
   <div class="agendaTabs" role="tablist" aria-label="Nhóm hoạt động">
@@ -3758,14 +3799,18 @@ body[data-mode=home] #film{visibility:hidden}
 </dialog>
 
 <dialog id="filmEnd" aria-labelledby="filmEndTitle">
- <h2 id="filmEndTitle">Trung tâm Văn hóa Đông Anh</h2>
- <div class="endActions"><button id="endSchedule" type="button">Lịch hoạt động</button><button id="endMore" type="button">Mô hình 3D</button></div>
- <button id="againFilm" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7m-7-7h17"/></svg>Quay về giới thiệu</button>
+ <video id="endBackdrop" src="assets/dong-anh/phoi-canh.mp4" poster="assets/dong-anh/phoi-canh.jpg" muted playsinline loop preload="none" aria-hidden="true"></video>
+ <div class="endContent">
+  <h2 id="filmEndTitle">Trung tâm Văn hóa Đông Anh</h2>
+  <div class="endActions"><button id="endSchedule" type="button">Lịch hoạt động</button><button id="endMore" type="button">Mô hình 3D</button></div>
+  <button id="againFilm" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7m-7-7h17"/></svg>Quay về giới thiệu</button>
+ </div>
 </dialog>
 
 <script>
 {
  const schedule=$('schedule'), finaleDialog=$('filmEnd');
+ finaleDialog.addEventListener('close',syncBackdrops);
  const tabs=[...schedule.querySelectorAll('[role=tab]')];
  let resumeTour=false;
  function openSchedule(){
@@ -3805,6 +3850,9 @@ body[data-mode=home] #film{visibility:hidden}
  });
  $('againFilm').onclick=()=>{finaleDialog.close();home();$('start').focus()};
  $('endMore').onclick=()=>{finaleDialog.close();$('model').click()};
+
 }
 </script>
+<link rel="stylesheet" href="assets/dong-anh/finale.css">
+<script src="assets/dong-anh/finale.js"></script>
 </body></html>
