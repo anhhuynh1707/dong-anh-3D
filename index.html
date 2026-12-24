@@ -181,6 +181,9 @@ dialog h2{font-size:40px}dialog .inline{justify-content:space-between;margin-bot
 #massLegend i{width:12px;height:12px;border-radius:2px;border:1px solid #1c222699;flex:none}
 @media(max-width:680px){#massLegend{top:10vh;padding:8px 11px;font-size:11px}}
 #hint{line-height:1.6;max-width:380px}#orbit h2{font-size:clamp(30px,3vw,48px)}
+#north{position:fixed;left:var(--edge);top:max(15vh,86px);z-index:2;width:48px;padding:2px 0 8px;border:1px solid #fff6;border-radius:28px;background:#102422de;color:#fffaf1;text-align:center;font:700 10px Lato,sans-serif;letter-spacing:.08em;pointer-events:none}
+#north svg{display:block;width:43px;height:43px;margin:auto;stroke:none}
+@media(max-width:680px){#north{top:max(12vh,60px);width:40px;padding-bottom:7px}#north svg{width:35px;height:35px}}
 [data-mode=orbit] #shade{background:linear-gradient(#09131794,transparent 22%,transparent 58%,#071117ca)}
 #busy{position:fixed;inset:0;display:grid;place-items:center;background:#1b2525;letter-spacing:.1em;z-index:8}
 @media(max-width:960px){#tools{max-width:100%;justify-content:flex-start}#grid{grid-template-columns:repeat(3,1fr)}#map{width:150px}#orbit{flex-direction:column;align-items:start;gap:10px}#orbit h2{font-size:26px}#orbit #hint{font-size:11px}#tools button{height:35px;padding:0 11px;font-size:11px}#back{margin-top:7px;height:34px}}
@@ -301,20 +304,21 @@ dialog h2{font-size:40px}dialog .inline{justify-content:space-between;margin-bot
 
 /* Roof film takes the whole stage; annotations sit beside the highlighted layer. */
 #roofLabels,#roofLeader,#roofPlayback{display:none}
-.roof-mode#detailDialog{width:98vw;max-width:98vw;height:97dvh;max-height:97dvh}.roof-mode #detailTop{padding:10px 25px}.roof-mode #detailTop h2{font-size:23px}.roof-mode #detailTabs button{padding:10px 20px}.roof-mode #detailWork{display:block;min-height:0;position:relative;background:#44191c}
+.roof-mode#detailDialog{width:98vw;max-width:98vw;height:97dvh;max-height:97dvh}.roof-mode #detailTop{padding:10px 25px}.roof-mode #detailTop h2{font-size:23px}.roof-mode #detailTabs button{padding:10px 20px}
+.roof-mode #detailWork{display:grid;grid-template: auto minmax(0,1fr) / minmax(0,1fr);min-height:0;background:#44191c}
 .roof-mode #detailViewport{height:100%;width:100%;background:linear-gradient(145deg,#431419,#6e302a)}
 .roof-mode #detailPanel,.roof-mode #detailPins,.roof-mode #detailFooter,.roof-mode #detailSection{display:none}
 .roof-mode #roofLabels,.roof-mode #roofLeader{display:block;position:absolute;inset:0;pointer-events:none}
 .roof-mode #roofLeader{width:100%;height:100%;fill:#e9bf95;stroke:#e9bf95;stroke-width:1.4;overflow:visible}
 .roof-mode #roofLeader path{fill:none}
 .roof-mode #roofLeader circle{stroke:none}
-.roof-mode #detailViewportInfo{background:transparent;border:0;color:#f0d7c8;top:12px;font-size:10px;max-width:420px;z-index:1}
-.roof-mode #detailViewportInfo b{color:#e9ba9a;font-size:10px;letter-spacing:.09em}
-.roof-label{position:absolute;left:28px;transform:translateY(-50%);width:min(28%,275px);text-shadow:0 2px 4px #2d1015;color:#fff6ed;z-index:2;line-height:1.15}
+.roof-mode #detailViewportInfo{position:static;display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 14px;max-width:none;padding:9px clamp(13px,1.8vw,28px);border:0;border-bottom:1px solid #f4d4ba42;border-radius:0;background:#3d171a;color:#f6dfd3;font-size:12px}
+.roof-mode #detailViewportInfo b{color:#f5c6a2;font-size:11px;letter-spacing:.08em}
+.roof-label{position:absolute;left:clamp(12px,1.8vw,28px);width:min(31%,300px);color:#fff6ed;z-index:2;line-height:1.2;text-shadow:0 2px 4px #2d1015}
 .roof-label[hidden]{display:none!important}
-.roof-label strong{font-size:clamp(19px,2.1vw,32px);font-weight:800;display:block;line-height:1.1;letter-spacing:-.025em}
-.roof-label small{display:block;font-size:clamp(10px,1vw,14px);line-height:1.4;margin-top:5px;color:#f5cdb1;font-weight:500}
-.roof-label.all strong{font-size:clamp(13px,1.15vw,19px)}.roof-label.all small{font-size:11px;margin-top:2px}
+.roof-label strong{font-size:clamp(16px,1.2vw,21px);font-weight:700;display:block;letter-spacing:-.01em}
+.roof-label small{display:block;font-size:12px;line-height:1.35;margin-top:3px;color:#f5cdb1}
+.roof-label.all strong{font-size:clamp(13px,1vw,17px)}.roof-label.all small{font-size:11px;margin-top:2px}
 .roof-mode #roofPlayback{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 22px;background:#f9f6ed;border-top:1px solid #d6d0be}
 #roofPlayback button{border:1px solid #b9a899;border-radius:6px;padding:8px 12px;font-size:12px;font-weight:700;white-space:nowrap}
 #roofPlayback button#roofPlay{background:#7d3532;border-color:#7d3532;color:white;min-width:100px}
@@ -323,7 +327,7 @@ dialog h2{font-size:40px}dialog .inline{justify-content:space-between;margin-bot
 #roofPlayback small{font-size:11px;margin-left:auto;color:#726458;max-width:320px}
 .roof-mode #detailViewBtns{bottom:10px;right:10px;left:auto;justify-content:flex-end}
 .case-note{border:1px solid #d6c5af;background:#f3e8d8;border-radius:6px;padding:12px;margin-top:10px}.case-note b{color:#704531}.case-note p{font-size:11px!important;margin:7px 0!important}
-@media(max-width:680px){.roof-label{left:13px;top:auto!important;bottom:48px;transform:none;width:88%;background:#44191cda;padding:8px;border-radius:5px}.roof-label strong{font-size:20px}.roof-label small{font-size:11px}.roof-mode #detailViewportInfo{top:2px;left:5px}.roof-mode #roofPlayback{gap:6px;padding:8px}.roof-mode #roofPlayback button{padding:6px 8px;font-size:11px}.roof-mode #roofPlayback small{display:none}.roof-mode #detailViewBtns{bottom:5px;left:6px;right:auto;justify-content:flex-start}}
+@media(max-width:680px){.roof-label{width:calc(100% - 24px);background:#44191ceb;padding:8px 10px;border:1px solid #f4d4ba55;border-radius:7px}.roof-label strong{font-size:15px}.roof-label small{font-size:11px}.roof-mode #detailViewportInfo{padding:7px 12px}.roof-mode #roofPlayback{gap:6px;padding:8px}.roof-mode #roofPlayback button{padding:6px 8px;font-size:11px}.roof-mode #roofPlayback small{display:none}.roof-mode #detailViewBtns{bottom:5px;left:6px;right:6px;justify-content:flex-start}}
 </style>
 <body data-mode="home">
 <video id="homeBackdrop" src="assets/dong-anh/phoi-canh.mp4" poster="assets/dong-anh/phoi-canh.jpg" muted playsinline loop preload="none" aria-hidden="true"></video>
@@ -3546,32 +3550,39 @@ function roofLabels(){
  detailMeta.roof.layers.forEach((l,i)=>{const e=document.createElement('div');e.className='roof-label';e.innerHTML='<strong>'+l[0]+'</strong><small>'+l[2]+'</small>';overlay.append(e);roofLabelEls.push(e)});
 }
 function drawRoofLabels(W,H){
- const show=showPins,all=roofAll&&W>950&&H>490,indices=all?layers.map((_,i)=>i):[roofActive];
- const lineHTML=[], points=[];
  const svg=D('roofLeader');svg.setAttribute('viewBox','0 0 '+W+' '+H);
- roofLabelEls.forEach((e,i)=>{e.hidden=!show||!indices.includes(i)});
- if(!show){svg.innerHTML='';return}
- for(const i of indices){
-  const v=layers[i].g.localToWorld(layers[i].anchor.clone()).project(camera);
-  const x=(v.x+1)*W/2,y=(1-v.y)*H/2;
-  points.push({i,x,y:clampD(y,45,H-65)});
+ const top=12,bottom=Math.max(top,D('detailViewBtns').offsetTop-10),gap=9;
+ function visibleLabels(all){
+  const points=[];
+  roofLabelEls.forEach((e,i)=>{
+   e.hidden=!showPins||(!all&&i!==roofActive);
+   e.classList.toggle('all',all);
+   if(e.hidden)return;
+   const v=layers[i].g.localToWorld(layers[i].anchor.clone()).project(camera);
+   points.push({e,x:(v.x+1)*W/2,y:(1-v.y)*H/2,height:e.offsetHeight});
+  });
+  return points.sort((a,b)=>a.y-b.y);
  }
- if(all){
-  points.sort((a,b)=>a.y-b.y);
-  const gap=Math.min(64,(H-100)/7);
-  points.forEach((p,j)=>p.cy=Math.max(p.y,j===0?40:points[j-1].cy+gap));
-  for(let j=points.length-1;j>=0;j--)points[j].cy=Math.min(points[j].cy,j===points.length-1?H-49:points[j+1].cy-gap);
- }else points.forEach(p=>p.cy=p.y);
- for(const p of points){
-  const e=roofLabelEls[p.i];e.className='roof-label'+(all?' all':'');e.style.top=p.cy+'px';
-  const end=Math.min(W*.32,Math.max(160,e.offsetWidth||220))+20;
-  const ptX=clampD(p.x,10,W-10),ptY=p.y;
-  if(W>620&&ptX>end+5)lineHTML.push('<path d="M '+end+' '+p.cy+' L '+(end+15)+' '+p.cy+' L '+(ptX-7)+' '+ptY+' L '+ptX+' '+ptY+'"/><circle cx="'+ptX+'" cy="'+ptY+'" r="3"/>');
+ let points=visibleLabels(roofAll&&W>950&&H>490);
+ const stackHeight=list=>list.reduce((sum,p)=>sum+p.height+gap,-gap);
+ if(points.length>1&&stackHeight(points)>bottom-top)points=visibleLabels(false);
+ const lineHTML=[];
+ let minTop=top,remaining=stackHeight(points);
+ for(const {e,x,y,height} of points){
+  const desired=W<=680?bottom-height:y-height/2;
+  const labelTop=clampD(desired,minTop,bottom-remaining);
+  const center=labelTop+height/2,end=e.offsetLeft+e.offsetWidth+8;
+  e.style.top=labelTop+'px';minTop=labelTop+height+gap;remaining-=height+gap;
+  if(W>680&&x>end+18&&x<W-6&&y>6&&y<H-6){
+   lineHTML.push('<path d="M '+end+' '+center+' L '+(end+14)+' '+center+' L '+(x-7)+' '+y+' L '+x+' '+y+'"/><circle cx="'+x+'" cy="'+y+'" r="3"/>');
+  }
  }
  svg.innerHTML=lineHTML.join('');
 }
 async function build(name){
  stopRoof();which=name;D('detailDialog').classList.toggle('roof-mode',name==='roof');const id=++serial;D('detailTabs').querySelectorAll('button').forEach(b=>b.disabled=true);D('detailLoad').hidden=false;D('detailLoad').textContent='Đang dựng mô hình chi tiết…';
+ const viewportInfo=D('detailViewportInfo');
+ if(name==='roof')vp.before(viewportInfo);else vp.insertBefore(viewportInfo,D('detailPins'));
  try{
   setup();destroyScene();layers=[];pins=[];supplement=null;scene=new T.Scene();scene.background=new T.Color(name==='roof'?0x44191c:0xe7e5dc);root=new T.Group();scene.add(root);boxGeo=geomBox();cylGeo=new T.CylinderGeometry(.5,.5,1,12);
   const hemi=new T.HemisphereLight(0xfffaf0,0x96877d,2.35);scene.add(hemi);
@@ -3707,55 +3718,7 @@ body[data-mode=home] #film{visibility:hidden}
 #againFilm svg{width:17px}
 body[data-demo] #player{z-index:8}
 body[data-demo] > header{visibility:hidden}
-.activitySchedule{
- width:min(880px,calc(100% - 32px));max-height:calc(100dvh - 48px);margin:auto;padding:0;
- border:1px solid #f4eadb;border-radius:22px;background:#faf6ec;color:#253932;
- box-shadow:0 26px 100px #0d161976;overflow:auto
-}
-#schedule::backdrop{background:#12201ec5;backdrop-filter:blur(8px)}
-.activitySchedule .agendaHero{
- position:relative;background:radial-gradient(ellipse at 5% 100%,#265446,transparent 74%),#1a372f;
- color:#fff3df;padding:29px clamp(19px,5%,42px) 26px
-}
-.activitySchedule .agendaHero h2{margin:0 56px 8px 0;font-size:clamp(30px,5.5vw,48px);line-height:1.1}
-.activitySchedule .agendaHero p{margin:0;color:#e3dfcc;font-size:14px;line-height:1.4}
-.agendaClose{
- position:absolute;top:20px;right:clamp(14px,4%,34px);width:42px;height:42px;border-radius:50%;
- border:1px solid #f3edd283;background:#fff9ec0b;color:#fff3df
-}
-.agendaClose:hover{background:#fff9ec26}
-.activitySchedule .agendaBody{padding:22px clamp(15px,5%,42px) clamp(22px,5%,39px)}
-.activitySchedule .agendaTabs{display:flex;gap:5px;width:fit-content;max-width:100%;padding:4px;background:#ece7da;border-radius:24px;margin-bottom:22px}
-.activitySchedule .agendaTabs button{
- min-height:42px;padding:0 17px;gap:8px;border-radius:20px;font-size:14px;font-weight:700;color:#426055;
- white-space:nowrap
-}
-.activitySchedule .agendaTabs svg{width:17px;height:17px}
-.activitySchedule .agendaTabs button[aria-selected=true]{background:#23483d;color:#fff6e9}
-.activitySchedule .agendaTabs button:hover:not([aria-selected=true]){background:#fdf8ee;color:#23483d}
-.activitySchedule button:focus-visible{outline:2px solid #b86c42;outline-offset:3px}
-.activitySchedule .agendaPanel{display:grid;gap:12px}
-.activitySchedule article{
- --event-accent:#386a5a;display:grid;grid-template-columns:138px 1fr;gap:17px;align-items:start;
- background:#fffcf5;border:1px solid #e8dfcf;border-radius:14px;padding:20px
-}
-.activitySchedule article:nth-child(2){--event-accent:#984d33}
-.activitySchedule .agendaTime{display:flex;flex-direction:column;gap:4px;color:var(--event-accent);font-variant-numeric:tabular-nums}
-.activitySchedule .agendaTime > time:first-child{font-size:29px;font-weight:700;line-height:1}
-.activitySchedule .agendaTime span{font-size:13px;font-weight:700}
-.activitySchedule .agendaInfo{padding-inline-start:18px;border-inline-start:1px solid #e0d8c8}
-.activitySchedule .agendaVenue{display:flex;align-items:center;gap:5px;color:var(--event-accent);font-weight:700;font-size:13px;margin:0 0 6px}
-.activitySchedule .agendaVenue svg{width:15px;height:15px;flex:none}
-.activitySchedule h3{margin:0;font-size:clamp(20px,3.25vw,29px);font-weight:700;line-height:1.22;text-wrap:pretty}
-.activitySchedule .agendaDesc{font-size:15px;line-height:1.5;color:#46544a;margin:7px 0 0}
 @media(max-width:550px){
- .activitySchedule{width:calc(100% - 20px);max-height:calc(100dvh - 26px);border-radius:17px}
- .activitySchedule .agendaTabs{margin-bottom:15px}
- .activitySchedule article{grid-template-columns:1fr;gap:11px;padding:16px}
- .activitySchedule .agendaTime{flex-direction:row;align-items:baseline;gap:7px}
- .activitySchedule .agendaTime > time:first-child{font-size:22px}
- .activitySchedule .agendaInfo{padding-inline-start:0;border:none}
- .activitySchedule .agendaDesc{font-size:14px}
  #player .row{gap:7px}
  #player .row small,#time{font-size:10px}
  #player .row .round{width:36px;height:36px}
@@ -3763,40 +3726,9 @@ body[data-demo] > header{visibility:hidden}
  #busy{top:calc(2.5vh + 51px)}
 }
 </style>
+<link rel="stylesheet" href="assets/dong-anh/activities.css">
 
-<dialog id="schedule" class="activitySchedule" aria-labelledby="agendaTitle" aria-describedby="agendaNote">
- <div class="agendaHero">
-  <h2 id="agendaTitle">Lịch hoạt động</h2>
-  <p id="agendaNote">Chương trình minh họa tại Trung tâm Văn hóa Đông Anh</p>
-  <button id="actClose" class="agendaClose" type="button" aria-label="Đóng lịch hoạt động"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
- </div>
- <div class="agendaBody">
-  <div class="agendaTabs" role="tablist" aria-label="Nhóm hoạt động">
-   <button id="performTab" type="button" role="tab" aria-selected="true" aria-controls="performPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 18V6l12-3v13M8 11l12-3"/><ellipse cx="5" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/></svg>Biểu diễn</button>
-   <button id="learnTab" type="button" role="tab" aria-selected="false" aria-controls="learnPanel" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-2-1-6-1-9 1Zm0 0v14"/></svg>Học tập</button>
-  </div>
-  <section class="agendaPanel" id="performPanel" role="tabpanel" aria-labelledby="performTab" tabindex="0">
-   <article>
-    <div class="agendaTime"><time datetime="09:00">09:00</time><span>đến <time datetime="11:00">11:00</time></span></div>
-    <div class="agendaInfo"><p class="agendaVenue">Phòng hội thảo</p><h3>Di sản sống giữa lòng Hà Nội</h3><p class="agendaDesc">Tọa đàm về truyền dạy ca trù cho thế hệ trẻ, giao lưu và hỏi đáp với nghệ nhân.</p></div>
-   </article>
-   <article>
-    <div class="agendaTime"><time datetime="19:30">19:30</time><span>đến <time datetime="21:00">21:00</time></span></div>
-    <div class="agendaInfo"><p class="agendaVenue">Khán phòng lớn</p><h3>Đêm nhạc · Tiếng tơ Đông Anh</h3><p class="agendaDesc">Mở màn bằng đàn đáy và phách, tiếp nối bằng hòa tấu dân gian đương đại.</p></div>
-   </article>
-  </section>
-  <section class="agendaPanel" id="learnPanel" role="tabpanel" aria-labelledby="learnTab" tabindex="0" hidden>
-   <article>
-    <div class="agendaTime"><time datetime="14:00">14:00</time><span>đến <time datetime="15:30">15:30</time></span></div>
-    <div class="agendaInfo"><p class="agendaVenue">Khối thực hành</p><h3>Làm quen với phách ca trù</h3><p class="agendaDesc">Nghe mẫu và tập gõ những nhịp phách cơ bản.</p></div>
-   </article>
-   <article>
-    <div class="agendaTime"><time datetime="16:00">16:00</time><span>đến <time datetime="17:00">17:00</time></span></div>
-    <div class="agendaInfo"><p class="agendaVenue">Khối lý thuyết</p><h3>Tìm hiểu đàn đáy</h3><p class="agendaDesc">Tìm hiểu cấu tạo, âm sắc và vai trò của đàn đáy trong một buổi hát ca trù.</p></div>
-   </article>
-  </section>
- </div>
-</dialog>
+<dialog id="schedule" class="activitySchedule" aria-labelledby="agendaTitle" aria-describedby="agendaNote"></dialog>
 
 <dialog id="filmEnd" aria-labelledby="filmEndTitle">
  <video id="endBackdrop" src="assets/dong-anh/phoi-canh.mp4" poster="assets/dong-anh/phoi-canh.jpg" muted playsinline loop preload="none" aria-hidden="true"></video>
@@ -3809,50 +3741,14 @@ body[data-demo] > header{visibility:hidden}
 
 <script>
 {
- const schedule=$('schedule'), finaleDialog=$('filmEnd');
+ const finaleDialog=$('filmEnd');
  finaleDialog.addEventListener('close',syncBackdrops);
- const tabs=[...schedule.querySelectorAll('[role=tab]')];
- let resumeTour=false;
- function openSchedule(){
-  if(schedule.open)return;
-  resumeTour=mode==='player'&&playing;
-  stopMotion();
-  if(resumeTour)run(false);
-  schedule.showModal();
-  tabs.find(tab=>tab.getAttribute('aria-selected')==='true').focus();
- }
- function selectTab(index){
-  tabs.forEach((tab,i)=>{
-   tab.tabIndex=i===index?0:-1;
-   tab.setAttribute('aria-selected',String(i===index));
-   $(tab.getAttribute('aria-controls')).hidden=i!==index;
-  });
-  tabs[index].focus();
- }
- tabs.forEach((tab,i)=>{
-  tab.addEventListener('click',()=>selectTab(i));
-  tab.addEventListener('keydown',event=>{
-   if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
-   event.preventDefault();
-   selectTab(event.key==='Home'?0:event.key==='End'?tabs.length-1:(i+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length);
-  });
- });
- $('menu').onclick=$('endSchedule').onclick=openSchedule;
- $('actClose').onclick=()=>schedule.close();
- schedule.addEventListener('close',()=>{
-  if(resumeTour&&mode==='player')run(true);
-  resumeTour=false;
- });
- schedule.addEventListener('click',event=>{
-  if(event.target!==schedule)return;
-  const box=schedule.getBoundingClientRect();
-  if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)schedule.close();
- });
  $('againFilm').onclick=()=>{finaleDialog.close();home();$('start').focus()};
  $('endMore').onclick=()=>{finaleDialog.close();$('model').click()};
 
 }
 </script>
 <link rel="stylesheet" href="assets/dong-anh/finale.css">
+<script src="assets/dong-anh/activities.js"></script>
 <script src="assets/dong-anh/finale.js"></script>
 </body></html>

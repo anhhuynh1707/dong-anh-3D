@@ -94,7 +94,7 @@ function diagram(canvas,i,q=1){
 
 }
 const stops=[0,1.5,5.55,6.95,10.7,12.1,14.45,18.25,20.4,22.35,25.15,26.65,28.45,29]
-const targets=['wall',null,'roof',null,'#demoModel','#demoPorch','#demoTourAgenda','#demoCalendar','[data-page="learn"]','[data-page="book"]','[data-room="TH201"]','.demoClose',null]
+const targets=['wall',null,'roof',null,'#demoModel','#demoPorch','#demoTourAgenda','#demoCalendar','[data-page="learn"]','[data-page="book"]','[data-room="TH201"]','.agendaClose',null]
 const masks=[
  '699,470 1198,426 1387,569 1386,777 1198,795 700,789',
  '535,710 580,721 593,714 601,691 699,698 699,744 602,731 578,727 538,719',
@@ -112,67 +112,6 @@ const reel=demo.querySelector('.finaleReel'),ui=demo.querySelector('.finaleShot'
 const video=$('demoBackdrop')
 let active=-1,origin=[1120,635],position=origin
 
-const lessons=[
- ['TH102',8,'Nhịp phách trong ca trù','Ca nương Kiều Anh'],
- ['LT101',8,'Nghệ thuật chèo và diễn xướng','NSƯT Xuân Hinh'],
- ['TL101',8,'Triển lãm Sắc Bắc'],
- ['LT207',10,'Dân gian trong nhạc pop · Bắc Bling','Hòa Minzy'],
- ['TH203',10,'Thư pháp chữ Việt'],
- ['TL101',10,'Triển lãm Sắc Bắc'],
- ['LT303',13,'Tín ngưỡng và lễ hội'],
- ['TH201',13,'Sáng tác và hòa âm']
-]
-const buildings=[
- ['LT','Lý thuyết',3,studyPlans.theory],
- ['TH','Thực hành',2,studyPlans.practice],
- ['TL','Triển lãm',1,{size:[30,17],rooms:[['Trưng bày triển lãm',0,0,30,17]]}]
-]
-const roomName=id=>{
- const plan=buildings.find(([prefix])=>id.startsWith(prefix))[3]
- return plan.rooms[Number(id.at(-1))-1][0]
-}
-const tab=(text,page,selected)=>`<button type="button" data-page="${page}" aria-pressed="${selected}">${text}</button>`
-function roomMap(chosen){
- return buildings.map(([prefix,label,floors,plan])=>{
-  const [width,depth]=plan.size
-  const levels=Array.from({length:floors},(_,i)=>{
-   const floor=floors-i
-   const rooms=plan.rooms.map(([,x,y,X,Y],i)=>{
-    const id=prefix+floor+'0'+(i+1)
-    const occupied=lessons.some(([room,hour])=>room===id&&hour===8)
-    return `<button type="button" data-room="${id}" class="${occupied?'busy':'free'}" ${id===chosen?'aria-pressed="true"':''}
-     style="left:${x/width*100}%;top:${y/depth*100}%;width:${(X-x)/width*100}%;height:${(Y-y)/depth*100}%">${i+1}</button>`
-   }).join('')
-   return `<div class="demoLevel"><small>T${floor}</small><div class="demoSlab">${rooms}</div></div>`
-  }).join('')
-  return `<div class="demoTower">${levels}<b>${label}</b></div>`
- }).join('')
-}
-function calendarPage(shot){
- const shows=shot===8,study=shot===9,confirmed=shot===11
- const menu=`<div class="demoTabs">${tab('Biểu diễn','show',shows)}${tab('Học tập','learn',!shows)}</div>`
- const submenu=shows?'':`<div class="demoSub">${tab('Lịch học','learn',study)}${tab('Đặt lịch','book',!study)}</div>`
- let content
- if(shows){
-  content=[...$('performPanel').querySelectorAll('article')].map(article=>
-   `<article><b>${article.querySelector('.agendaTime').textContent.trim()}　/　${article.querySelector('.agendaVenue').textContent}</b>
-    <h3>${article.querySelector('h3').textContent}</h3><p>${article.querySelector('.agendaDesc').textContent}</p></article>`
-  ).join('')
- }else if(study){
-  content=lessons.map(([id,hour,name,guest])=>
-   `<article><b>${hour}h – ${hour+2}h　${id} · ${roomName(id)}</b><h3>${name}</h3>${guest?`<span>${guest}</span>`:''}</article>`
-  ).join('')
- }else{
-  const chosen=confirmed?'TH201':'TH102'
-  content=`<div class="demoSub">${[8,10,13,15,18].map(hour=>tab(hour+'h – '+(hour+2)+'h','hour',hour===8)).join('')}</div>
-   <div class="demoBooking"><div><div class="demoSub">${['Tất cả','Tầng 1','Tầng 2','Tầng 3','Xoay','−','+'].map((label,i)=>tab(label,'floor',i===0)).join('')}</div>
-   <div class="demoCampus">${roomMap(chosen)}</div><p>Còn trống　 · 　Đã có lịch</p></div>
-   <aside><small>${chosen}　/　TẦNG ${confirmed?'2':'1'}</small><h3>Khối thực hành</h3>
-   ${confirmed?'<b>Còn trống · 08:00 – 10:00</b><p>Sinh hoạt chung</p><hr><p>Mục đích sử dụng</p><h3>Sáng tác và hòa âm</h3><button aria-pressed="true">Đăng ký sử dụng</button><p>Thao tác minh họa</p>':'<b>08:00 – 10:00</b><p>Nhịp phách trong ca trù</p><p>Ca nương Kiều Anh</p>'}
-   </aside></div>`
- }
- return `<section class="demoSchedule${study?' demoLessons':''}"><div class="demoHeading"><h2>Lịch hoạt động</h2><small>Chương trình và khách mời minh họa</small><button class="demoClose" type="button">×</button></div>${menu}${submenu}${content}</section>`
-}
 function page(shot){
  switch(shot){
   case 0:case 2:
@@ -184,7 +123,7 @@ function page(shot){
     <div class="demoTourName">${shot===5?'Hành lang di sản':'Hiên ca trù'}</div>
     ${shot===5?'<span class="demoAction" id="demoPorch">Hiên ca trù</span>':'<p class="demoTourInfo">Tái hiện không gian ca trù gần gũi bên hiên đình xưa.</p>'}`
   case 8:case 9:case 10:case 11:
-   return calendarPage(shot)
+   return activities.demo(shot)
   default:
    return '<div class="demoMenu"><h2>Trung tâm Văn hóa Đông Anh</h2><span class="demoAction" id="demoCalendar">Lịch hoạt động</span><span class="demoAction" id="demoModel">Mô hình 3D</span><span class="demoReturn">Quay về giới thiệu</span></div>'
  }

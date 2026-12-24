@@ -19,32 +19,3 @@
 .demoTourInfo{bottom:33px;font-size:21px;font-weight:400}
 #demoPorch{position:absolute;left:750px;top:370px}
 .demoDiagram{width:1320px;height:760px;display:block}
-.demoSchedule{width:1230px;height:780px;padding:22px 36px;color:#183732;background:#f6f7f4;border-radius:22px;overflow:hidden;text-align:left;font-size:18px}
-.demoHeading{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.demoHeading h2{margin-right:auto;font-size:27px;font-weight:700}
-.demoSchedule button{border:1px solid #d1dbd4;border-radius:10px;padding:7px 16px;background:white;color:#193d37;font:700 18px Lato,sans-serif}
-.demoSchedule button[aria-pressed=true]{background:#164a40;color:white}
-.demoTabs,.demoSub{display:flex;gap:8px;margin:8px 0}
-.demoTabs button{flex:1}
-.demoSchedule article,.demoSchedule aside{padding:20px 26px;background:white;border-radius:14px;margin:12px 0}
-.demoSchedule article b{color:#8f5738}
-.demoSchedule article h3{font-size:35px;line-height:1.3;margin:9px 0}
-.demoSchedule article p{margin:0}
-.demoSchedule:not(.demoLessons) article:first-of-type{border-left:6px solid #28758b;background:#e6f3f6}
-.demoSchedule:not(.demoLessons) article:nth-of-type(2){border-left:6px solid #b65a39;background:#fbece2}
-.demoLessons article{display:inline-block;width:49%;height:121px;margin:4px .5%;padding:13px 18px;vertical-align:top}
-.demoLessons article h3{font-size:21px;margin:4px 0}
-.demoLessons article:has(span){background:#fff5df;border-left:4px solid #b27436}
-.demoBooking{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:20px}
-.demoBooking aside{min-height:275px;align-self:start}
-.demoBooking h3{font-size:24px;margin:9px 0}
-.demoCampus{height:423px;display:flex;justify-content:space-around;align-items:end;padding:12px 0;background:radial-gradient(white,#dfe9e6);border-radius:16px}
-.demoTower{width:190px;text-align:center}
-.demoLevel{height:121px;position:relative}
-.demoLevel small{position:absolute;left:2px;top:22px;font-weight:700;color:#46605a}
-.demoSlab{position:absolute;top:0;left:20px;width:135px;height:134px;border:4px solid #fff;background:#ebedec;box-shadow:0 6px #adbdb9,0 15px 18px #24473935;transform:rotateX(53deg) rotateZ(-24deg)}
-.demoTower:last-child .demoSlab{height:80px}
-.demoSlab button{position:absolute;padding:0;border:1px solid white;border-radius:3px;color:white;font-size:14px}
-.demoSlab .busy{background:#b73532}
-.demoSlab .free{background:#218365}
-.demoSlab button[aria-pressed=true]{outline:3px solid #152c40;z-index:1}
