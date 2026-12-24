@@ -188,8 +188,8 @@ function hide(){
  syncBackdrops()
 }
 function render(time){
- if(time<91||time>=duration||reduced.matches){hide();return}
- const second=time-91,shot=stops.findLastIndex(at=>at<=second)
+ if(time<DEMO_BEGIN||time>=DEMO_END||reduced.matches){hide();return}
+ const second=time-DEMO_BEGIN,shot=stops.findLastIndex(at=>at<=second)
  const detail=shot===0||shot===2,diagramShot=shot===1||shot===3,walk=shot===5||shot===6
  const scale=Math.min(innerWidth/1360,innerHeight*.88/810)
  reel.style.transform='translate(-50%,-50%) scale('+scale+')'

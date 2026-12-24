@@ -347,7 +347,7 @@ dialog h2{font-size:40px}dialog .inline{justify-content:space-between;margin-bot
 <div id="peek"><span>Góc nhìn nổi bật</span></div>
 <section id="player" hidden>
 <div id="caption"><div class="key" id="category"></div><h2 id="heading"></h2><p id="desc"></p></div>
-<div class="row"><button id="play" class="round"></button><span id="time"></span><input id="slider" aria-label="Thời gian" type="range" min="0" step=".01" max="120" value="0"><button id="prev" aria-label="Cảnh trước" class="round"></button><button id="next" aria-label="Cảnh tiếp" class="round"></button><button id="sound" class="round"></button></div>
+<div class="row"><button id="play" class="round"></button><span id="time"></span><input id="slider" aria-label="Thời gian" type="range" min="0" step=".01" max="126" value="0"><button id="prev" aria-label="Cảnh trước" class="round"></button><button id="next" aria-label="Cảnh tiếp" class="round"></button><button id="sound" class="round"></button></div>
 </section>
 <section id="finale" hidden aria-label="Thông tin đồ án">
  <h2>Trung tâm Văn hóa Đông Anh</h2>
@@ -2031,7 +2031,7 @@ const scenes=[
  [75.5,0,'Sân ven hồ','Cảnh quan bậc ngồi ven hồ','Vườn ven hồ','Bậc ngồi gỗ cong ôm sân tròn khô, thảm cỏ và viền đá tự nhiên; hai cụm ghế tròn dưới khán phòng nối với sàn gỗ, bậc đá sát nước và cầu ra bến thuyền.'],
  [86,4,'Hoàng hôn','Hoàng hôn trên hồ','Nguyễn Hồng Thảo    /    2026','Trung tâm Văn hóa Đông Anh · Đồ án tốt nghiệp của Nguyễn Hồng Thảo.']
 ].map((scene,i)=>i===0?scene:[playTime(scene[0]),...scene.slice(1)])
-const duration=120,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t)
+const DEMO_BEGIN=91,DEMO_END=120,CREDITS_BEGIN=DEMO_END,duration=126,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t)
 function current(t){return scenes.findLastIndex(s=>s[0]<=t)}
 function lengthOf(i){return (scenes[i+1]?.[0]??91)-scenes[i][0]}
 // Use playback seconds for the path, with monotone tangents to avoid
@@ -2297,7 +2297,7 @@ const svg=id=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>'
 function button(id,icon,label,txt=''){let b=$(id);b.title=label;b.setAttribute('aria-label',label);b.innerHTML=svg(icon)+txt}
 for(let id of ['menu','model']){let b=$(id);b.innerHTML=svg(id)+'<span>'+b.ariaLabel+'</span>'}
 for(let id of ['prev','next','close'])$(id).innerHTML=svg(id)
-$('start').innerHTML=svg('play')+'Phát hành trình<small>02:00</small>'
+$('start').innerHTML=svg('play')+'Phát hành trình<small>02:06</small>'
 $('back').innerHTML=svg('prev')+'Về hành trình'
 let mode='home',playing=false,t=0,last=0,idx=-1,ready=false,snd=true,labels=true,openWasPlaying=false,dirty=true,angle=0,tilt=0,radius=0,tween=null,previous=null
 let finaleDemo
@@ -2311,11 +2311,14 @@ function setMode(m){
  if(m!=='orbit'){map.hidden=$('pad').hidden=true;keys.clear();if(!rooftop)roof(true);if(massingOn)setMassing(false)}
  if(m!=='player'&&m!=='orbit'){$('massPins').hidden=$('massLegend').hidden=true}
  mode=m;document.body.dataset.mode=m;for(const id of ['home','player','orbit'])$(id).hidden=m!==id
- $('finale').hidden=true;syncIntroVideo();syncBackdrops()
+ $('finale').hidden=true;delete document.body.dataset.credits;syncIntroVideo();syncBackdrops()
  $('pins').hidden=m!=='orbit'||!labels||massingOn;$('peek').hidden=m!=='home'
  $('model').classList.toggle('active',m==='orbit');dirty=true}
 function syncAudioTime(){
- if(audio.readyState&&Math.abs(audio.currentTime-t)>.06)audio.currentTime=t
+ if(audio.readyState){
+  const limit=Number.isFinite(audio.duration)?audio.duration:duration,target=Math.min(t,limit)
+  if(Math.abs(audio.currentTime-target)>.06)audio.currentTime=target
+ }
 }
 function updateSoundButton(){
  const control=$('sound')
@@ -2323,11 +2326,11 @@ function updateSoundButton(){
  control.setAttribute('aria-label','Nhạc Lá ngọc cành vàng')
  control.setAttribute('aria-pressed',String(snd))
 }
-function musicLevel(){return .76*Math.min(easeFilm(t/.5),easeFilm((duration-t)/1.6))}
+function musicLevel(){const end=Math.min(duration,Number.isFinite(audio.duration)?audio.duration:duration);return .76*Math.min(easeFilm(t/.5),easeFilm((end-t)/1.6))}
 function sound(){
  syncAudioTime()
  audio.volume=musicLevel()
- if(playing&&mode==='player'&&snd){
+ if(playing&&mode==='player'&&snd&&(!Number.isFinite(audio.duration)||t<audio.duration)){
   if(audio.paused)audio.play().catch(error=>{
    if(error.name==='AbortError')return
    snd=false;updateSoundButton();note('Không phát được nhạc. Hãy thử nút bật nhạc.')
@@ -2345,14 +2348,14 @@ function controls(){
  $('caption').style.visibility=fade>0?'visible':'hidden';
  const i=current(t),s=scenes[i]
  if(i!==idx){idx=i;$('heading').textContent=i===0?'Trung tâm Văn hóa Đông Anh':s[3];$('category').textContent=s[4];$('desc').textContent=s[5]}
- $('slider').value=t;$('slider').style.setProperty('--progress',t/120*100+'%');$('time').textContent=timeOf(t)+' / 02:00'
+ $('slider').value=t;$('slider').style.setProperty('--progress',t/duration*100+'%');$('time').textContent=timeOf(t)+' / '+timeOf(duration)
 }
 function toTime(time,autoplay=false){
- t=clamp(time,0,120);setMode('player');run(autoplay);controls()
+ t=clamp(time,0,duration);setMode('player');run(autoplay);controls()
 }
 function jump(i,autoplay=false){i=(i+scenes.length)%scenes.length;toTime(scenes[i][0]+(i?1.08:0),autoplay)}
 function home(){t=0;run(false);setMode('home')}
-function toggle(){if(!ready){note('Đang dựng mô hình 3D…');return}if(mode==='orbit')return leaveOrbit();if(mode==='home'||t>=119.999)return toTime(0,true);run(!playing)}
+function toggle(){if(!ready){note('Đang dựng mô hình 3D…');return}if(mode==='orbit')return leaveOrbit();if(mode==='home'||t>=duration-.001)return toTime(0,true);run(!playing)}
 function skip(k){jump((mode==='home'?0:current(t))+k,playing)}
 const viewer=$('viewer'),big=$('big')
 const stamps=[.6,4.5,10,26,31.65,35,40.5,47.5,52,56.5,61,64.3,67.12,70.83,74,80,88.7]
@@ -3243,9 +3246,12 @@ function tick(now){
    paint(t)
    if(t>90){ctx.save();ctx.globalAlpha=easeFilm(t-90);frontView();ctx.restore()}
   }
-  const finale=$('finale')
-  finale.hidden=!!demo||t<91||t>=duration
-  if(!finale.hidden)finale.style.opacity=easeFilm((t-91)/2)*easeFilm((duration-t)/1.3)
+  const finale=$('finale'),creditStart=reduced.matches?DEMO_BEGIN:CREDITS_BEGIN
+  finale.hidden=!!demo||t<creditStart||t>=duration
+  if(!finale.hidden){
+   document.body.dataset.credits='true'
+   finale.style.opacity=reduced.matches?1:easeFilm((t-creditStart)/.8)
+  }else delete document.body.dataset.credits
   projectMassing(t>=INTRO_DURATION?diagramPhase(sourceTime(Math.min(t,91))):0)
  }
  markDoor();dirty=false
@@ -3693,9 +3699,11 @@ body[data-mode=home] #film{visibility:hidden}
 #shade{background:linear-gradient(180deg,#10161795,transparent 26%),linear-gradient(0deg,#0f1618e6,transparent 53%)}
 [data-mode=home] #shade{background:linear-gradient(180deg,#101819a6,transparent 24%),linear-gradient(32deg,#0d1619e8 2%,#10171956 43%,transparent 68%),linear-gradient(0deg,#0b1017a1,transparent 37%)}
 #home h1{max-width:95vw}
-#finale{position:fixed;left:var(--edge);right:var(--edge);bottom:16vh;pointer-events:none;text-shadow:0 2px 14px #0e1b1b}
-#finale h2{font-size:clamp(26px,5.2vw,80px);line-height:1.06;margin:14px 0 22px}
-#finale p{margin:7px 0;font-size:clamp(13px,1.3vw,18px)}
+#finale{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8vh var(--edge) 15vh;pointer-events:none;background:linear-gradient(180deg,#10222190,#101b1be0);color:#fff8eb;font-family:Lato,sans-serif;text-shadow:0 2px 14px #0e1b1b}
+#finale h2{font-size:clamp(26px,5.2vw,70px);line-height:1.1;margin:0 0 clamp(22px,4vh,38px);max-width:100%;text-wrap:balance}
+#finale p{margin:6px 0;font-size:clamp(15px,2vw,25px);line-height:1.5;max-width:100%;text-wrap:balance}
+body[data-credits] #player{z-index:8}
+body[data-credits] > header{visibility:hidden}
 #sound[aria-pressed=true]{background:#fff6e9;color:#1c302c}
 #filmEnd{
  position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;
@@ -3709,6 +3717,7 @@ body[data-mode=home] #film{visibility:hidden}
 #filmEnd .endContent{position:relative;z-index:2;padding:20px}
 @media(prefers-reduced-motion:reduce){#homeBackdrop,#endBackdrop{visibility:hidden}}
 #filmEnd h2{font-size:clamp(28px,4vw,58px);margin:0 0 26px;line-height:1.12;text-wrap:balance;text-shadow:0 2px 18px #09131396}
+#filmEnd .endCredits{font:400 clamp(14px,1.8vw,19px)/1.6 Lato,sans-serif;margin:-9px 0 26px;color:#fff8eb}
 #filmEnd .endActions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 #filmEnd button{min-height:48px;padding:0 20px;background:#193d36;color:white;border-radius:30px;font-weight:700}
 #filmEnd button:hover{background:#27584c}
@@ -3734,6 +3743,7 @@ body[data-demo] > header{visibility:hidden}
  <video id="endBackdrop" src="assets/dong-anh/phoi-canh.mp4" poster="assets/dong-anh/phoi-canh.jpg" muted playsinline loop preload="none" aria-hidden="true"></video>
  <div class="endContent">
   <h2 id="filmEndTitle">Trung tâm Văn hóa Đông Anh</h2>
+   <p class="endCredits">Đồ án tốt nghiệp · Nguyễn Hồng Thảo<br>GVHD · ThS. KTS. Hoàng Lê Nam Hải</p>
   <div class="endActions"><button id="endSchedule" type="button">Lịch hoạt động</button><button id="endMore" type="button">Mô hình 3D</button></div>
   <button id="againFilm" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7m-7-7h17"/></svg>Quay về giới thiệu</button>
  </div>
